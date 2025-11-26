@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - LOADED Game Store</title>
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Verifying admin access...</p>
+    </div>
+
+    <!-- Unauthorized Screen -->
+    <div id="unauthorizedScreen" class="unauthorized-screen" style="display: none;">
+        <div class="unauthorized-content">
+            <h1>❌ Access Denied</h1>
+            <p>You don't have permission to access the admin panel.</p>
+            <p>Only authorized admins can access this area.</p>
+            <a href="index.html" class="btn-home">Back to Store</a>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden until verified) -->
+    <div id="adminPanel" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>LOADED</h2>
+                <p>Admin Panel</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span>
+                    <span class="text">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="products">
+                    <span class="icon">🎮</span>
+                    <span class="text">Products</span>
+                </a>
+                <a href="#" class="nav-item" data-page="orders">
+                    <span class="icon">📦</span>
+                    <span class="text">Orders</span>
+                </a>
+                <a href="#" class="nav-item" data-page="users">
+                    <span class="icon">👥</span>
+                    <span class="text">Users</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="icon">⚙️</span>
+                    <span class="text">Settings</span>
+                </a>
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #555;">
+                <a href="#" class="nav-item logout-btn" id="logoutBtn">
+                    <span class="icon">🚪</span>
+                    <span class="text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="admin-info">
+                        <span id="adminName">Admin</span>
+                        <img src="https://via.placeholder.com/40/e94560/ffffff?text=A" alt="Admin" class="admin-avatar">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <!-- Dashboard Page -->
+                <section id="dashboardPage" class="page-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-content">
+                                <h3>Total Sales</h3>
+                                <p class="stat-value" id="totalSales">£0.00</p>
+                                <p class="stat-label">This month</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-content">
+                                <h3>Total Orders</h3>
+                                <p class="stat-value" id="totalOrders">0</p>
+                                <p class="stat-label">All time</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎮</div>
+                            <div class="stat-content">
+                                <h3>Products</h3>
+                                <p class="stat-value" id="totalProducts">0</p>
+                                <p class="stat-label">In stock</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-content">
+                                <h3>Users</h3>
+                                <p class="stat-value" id="totalUsers">0</p>
+                                <p class="stat-label">Registered</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="recent-orders">
+                            <h2>Recent Orders</h2>
+                            <div id="recentOrdersList" class="orders-list">
+                                <p class="empty-state">No recent orders</p>
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <h2>Quick Actions</h2>
+                            <button class="quick-action-btn" onclick="goToPage('products', 'add')">
+                                ➕ Add New Product
+                            </button>
+                            <button class="quick-action-btn" onclick="goToPage('orders')">
+                                📦 View All Orders
+                            </button>
+                            <button class="quick-action-btn" onclick="goToPage('users')">
+                                👥 Manage Users
+                            </button>
+                            <button class="quick-action-btn" onclick="goToPage('settings')">
+                                ⚙️ Settings
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Products Page -->
+                <section id="productsPage" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h2>Product Management</h2>
+                            <p>Add, edit, and manage game products</p>
+                        </div>
+                        <button class="btn-primary" onclick="openProductModal('add')">+ Add New Product</button>
+                    </div>
+
+                    <div class="products-toolbar">
+                        <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
+                        <select id="platformFilter" class="filter-select">
+                            <option value="">All Platforms</option>
+                            <option value="PC">PC</option>
+                            <option value="Xbox">Xbox</option>
+                            <option value="PlayStation">PlayStation</option>
+                            <option value="Nintendo">Nintendo</option>
+                        </select>
+                    </div>
+
+                    <div id="productsTable" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Platform</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Category</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <tr><td colspan="6" class="empty-state">Loading products...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Orders Page -->
+                <section id="ordersPage" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h2>Order Management</h2>
+                            <p>View and manage customer orders</p>
+                        </div>
+                    </div>
+
+                    <div class="orders-toolbar">
+                        <input type="text" id="orderSearch" placeholder="Search orders by ID or customer..." class="search-input">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div id="ordersTable" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <tr><td colspan="6" class="empty-state">Loading orders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Users Page -->
+                <section id="usersPage" class="page-section">
+                    <div class="page-header">
+                        <div>
+                            <h2>User Management</h2>
+                            <p>View and manage registered users</p>
+                        </div>
+                    </div>
+
+                    <div class="users-toolbar">
+                        <input type="text" id="userSearch" placeholder="Search users..." class="search-input">
+                    </div>
+
+                    <div id="usersTable" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Name</th>
+                                    <th>Joined</th>
+                                    <th>Orders</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="6" class="empty-state">Loading users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Settings Page -->
+                <section id="settingsPage" class="page-section">
+                    <div class="settings-container">
+                        <h2>Settings</h2>
+                        <div class="settings-section">
+                            <h3>Admin Account</h3>
+                            <div class="setting-item">
+                                <label>Username</label>
+                                <input type="text" id="adminUsername" disabled class="setting-input">
+                            </div>
+                            <div class="setting-item">
+                                <label>Email</label>
+                                <input type="text" id="adminEmail" disabled class="setting-input">
+                            </div>
+                            <button class="btn-primary" onclick="changePassword()">Change Password</button>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Store Settings</h3>
+                            <div class="setting-item">
+                                <label>Store Name</label>
+                                <input type="text" id="storeName" class="setting-input" value="LOADED - Game Store">
+                            </div>
+                            <div class="setting-item">
+                                <label>Store Email</label>
+                                <input type="email" id="storeEmail" class="setting-input" value="support@loaded.com">
+                            </div>
+                            <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Add Product</h2>
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm" class="form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productTitle">Title</label>
+                        <input type="text" id="productTitle" placeholder="Game title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price (£)</label>
+                        <input type="number" id="productPrice" placeholder="19.99" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPlatform">Platform</label>
+                        <select id="productPlatform" required>
+                            <option value="">Select Platform</option>
+                            <option value="PC">PC</option>
+                            <option value="Xbox">Xbox</option>
+                            <option value="PlayStation">PlayStation</option>
+                            <option value="Nintendo">Nintendo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <input type="text" id="productCategory" placeholder="Action, RPG, etc." required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productStock">Stock Quantity</label>
+                        <input type="number" id="productStock" placeholder="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDiscount">Discount (%)</label>
+                        <input type="number" id="productDiscount" placeholder="0" min="0" max="100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" placeholder="Game description..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="productImage">Image URL (optional)</label>
+                    <input type="url" id="productImage" placeholder="https://example.com/image.jpg">
+                </div>
+
+                <div class="form-group">
+                    <label for="productImageFile">Or Upload Image File</label>
+                    <input type="file" id="productImageFile" accept="image/*" placeholder="Upload game image">
+                    <small style="color: #888; display: block; margin-top: 5px;">Supported: JPG, PNG, GIF, WebP</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Product</button>
+                    <button type="button" class="btn-secondary" onclick="closeProductModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Order Details</h2>
+                <button class="close-btn" onclick="closeOrderModal()">&times;</button>
+            </div>
+            <div id="orderDetails" class="order-details">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>

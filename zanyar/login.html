@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - LOADED Game Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px;
+        }
+
+        .auth-form-wrapper {
+            background: #0f3460;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #e94560;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            color: #e94560;
+            font-size: 28px;
+            margin: 0 0 10px 0;
+        }
+
+        .auth-header p {
+            color: #a0a0a0;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .auth-link {
+            color: #e94560;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ffffff;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #1a2332;
+            color: #ffffff;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e94560;
+            background: #1f2937;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #e94560 0%, #c9184a 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error input {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.alert-success {
+            background: rgba(81, 207, 102, 0.1);
+            border: 1px solid #51cf66;
+            color: #51cf66;
+        }
+
+        .alert.alert-error {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .remember-me input {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .remember-me label {
+            color: #a0a0a0;
+            font-size: 13px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .forgot-password a {
+            color: #e94560;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e94560;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .submit-btn.loading {
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .auth-form-wrapper {
+                padding: 25px;
+            }
+
+            .auth-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+    <div class="auth-container">
+        <div class="auth-form-wrapper">
+            <div class="auth-header">
+                <h1>LOADED</h1>
+                <p>Welcome Back</p>
+            </div>
+
+            <div class="alert alert-success" id="successAlert">
+                Login successful! Redirecting...
+            </div>
+            <div class="alert alert-error" id="errorAlert"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email or Username</label>
+                    <input type="text" id="email" name="email" placeholder="your@email.com or username" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe" name="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#forgot">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span class="loading-spinner" id="spinner"></span>
+                    LOGIN
+                </button>
+
+                <div style="text-align: center; margin-top: 20px; color: #a0a0a0; font-size: 14px;">
+                    Don't have an account? <a href="signup.html" class="auth-link">Create one now</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const successAlert = document.getElementById('successAlert');
+        const errorAlert = document.getElementById('errorAlert');
+        const spinner = document.getElementById('spinner');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const rememberMeCheckbox = document.getElementById('rememberMe');
+
+        // Load remembered email if exists
+        window.addEventListener('load', () => {
+            const rememberedEmail = localStorage.getItem('remembered_email');
+            if (rememberedEmail) {
+                document.getElementById('email').value = rememberedEmail;
+                rememberMeCheckbox.checked = true;
+            }
+        });
+
+        // Form validation
+        const validators = {
+            email: (value) => value.trim().length > 0 ? null : 'Email or username is required',
+            password: (value) => value.length > 0 ? null : 'Password is required'
+        };
+
+        // Validate individual field
+        function validateField(fieldName) {
+            const field = form.querySelector(`#${fieldName}`);
+            const value = field.value;
+            const errorElement = field.parentElement.querySelector('.error-message');
+            const validator = validators[fieldName];
+
+            if (!validator) return true;
+
+            const error = validator(value, form);
+            field.parentElement.classList.toggle('error', !!error);
+            
+            if (errorElement) {
+                errorElement.textContent = error || '';
+                errorElement.style.display = error ? 'block' : 'none';
+            }
+
+            return !error;
+        }
+
+        // Real-time validation
+        form.querySelectorAll('input[type="text"], input[type="password"]').forEach(input => {
+            input.addEventListener('blur', () => validateField(input.id));
+            input.addEventListener('input', () => validateField(input.id));
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validate all fields
+            const fieldNames = ['email', 'password'];
+            const allValid = fieldNames.every(name => validateField(name));
+
+            if (!allValid) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            // Prepare form data
+            const formData = {
+                email: form.querySelector('#email').value.trim(),
+                password: form.querySelector('#password').value
+            };
+
+            // Show loading state
+            spinner.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+
+            try {
+                const response = await fetch('api/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Save user data to localStorage
+                    localStorage.setItem('user_id', result.user_id);
+                    localStorage.setItem('username', result.username);
+                    localStorage.setItem('email', result.email);
+                    localStorage.setItem('first_name', result.first_name);
+                    localStorage.setItem('is_logged_in', 'true');
+
+                    // Remember email if checkbox is checked
+                    if (rememberMeCheckbox.checked) {
+                        localStorage.setItem('remembered_email', formData.email);
+                    } else {
+                        localStorage.removeItem('remembered_email');
+                    }
+
+                    showSuccess('Login successful! Redirecting...');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    showError(result.error || 'Login failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred. Please try again later.');
+            } finally {
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showError(message) {
+            errorAlert.textContent = message;
+            errorAlert.style.display = 'block';
+            successAlert.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successAlert.textContent = message;
+            successAlert.style.display = 'block';
+            errorAlert.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
